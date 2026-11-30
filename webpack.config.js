@@ -31,6 +31,7 @@ module.exports = {
     filename: "[name].js",
     path: path.resolve(__dirname, 'build'),
     iife: false,
+    clean: true,
   },
   module : {
     rules: [
@@ -56,6 +57,5 @@ module.exports = {
   },
   resolve: {
     extensions: [".ts", ".js"]
-  },
-  devtool : "source-map"
+  }
 }

@@ -1,5 +1,11 @@
 # Recent Tabs and History
-History extension for Webkit-based browsers.
+
+History extension for Chromium-based browsers.
+
+This is a fork of [LAJW/history-menu](https://github.com/LAJW/history-menu),
+maintained by [qingyu910](https://github.com/qingyu910) (contributor of the
+original project's Chinese translation). The extension is licensed under
+GPL-3.0, see [LICENSE](LICENSE).
 
 ## Features
 
@@ -16,17 +22,15 @@ History extension for Webkit-based browsers.
 
 ## Install
 
-[Chrome Store](https://chrome.google.com/webstore/detail/wrona-history-menu/fhibbdoaickjpmmhemkompghjjmpjdpj)
+Chrome Web Store listing: *(to be added after the first release)*
 
-[Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/recent-tabs-and-history-/kdfnkenepefendhmaheecfpnckmffoko?hl=en-US)
+Until then, build the extension and load it unpacked (see below).
 
-~~[Opera Store](https://addons.opera.com/en-gb/extensions/details/wrona-history-menu/)~~ - Opera stopped reviewing extensions, please, install the Chrome version instead.
+## Privacy
 
-## Support
-
-If you have any problems with this extension, please
-[create an issue](https://github.com/LAJW/history-menu/issues/new) or e-mail me
-at [lukasz.andrzej.wrona@outlook.com](mailto:lukasz.andrzej.wrona@outlook.com).
+The extension does not collect, transmit or sell any data. Everything
+(history, tabs, settings) is processed locally in your browser. See
+[PRIVACY.md](PRIVACY.md) for details.
 
 ## Development
 
@@ -51,22 +55,32 @@ npm run build
 npm test
 ```
 
+## Publishing
+
+A ready-to-upload package can be produced from the `build` directory:
+
+```bash
+cd build && zip -r ../recent-tabs-and-history-1.0.0.zip .
+```
+
+Store listing text (short/long description, permission justifications) is
+kept in [STORE-LISTING.md](STORE-LISTING.md).
+
 ## License
 
 GNU General Public License Version 3, see
-[LICENSE](https://github.com/LAJW/history-menu/blob/master/LICENSE) for
-details.
+[LICENSE](LICENSE) for details.
 
-## Contributors
+## Credits
 
-Łukasz A.J. Wrona - Code, maintenance, English, Polish and Japanese translations
+Original project and maintenance: Łukasz A.J. Wrona
+([LAJW/history-menu](https://github.com/LAJW/history-menu)).
 
-sorborfor - Russian translation
+Contributors to the original project:
 
-yumibagge - Japanese translation
-
-Sijera - Serbian translation
-
-Siegfriedmk - Italian Translation
-
-qingyu910 - Chinese (zh_CN) translation
+- Łukasz A.J. Wrona - Code, maintenance, English, Polish and Japanese translations
+- sorborfor - Russian translation
+- yumibagge - Japanese translation
+- Sijera - Serbian translation
+- Siegfriedmk - Italian Translation
+- qingyu910 - Chinese (zh_CN) translation and this fork
