@@ -1,6 +1,19 @@
 # Wrona History Menu
 History extension for Webkit-based browsers.
 
+## Features
+
+- Recently closed tabs and windows, restorable individually or in full
+- Recently visited pages, plus access to the full history
+- Tabs and windows opened on other synced devices
+- Search and filter by title, URL or glob patterns
+- Right-click menu on any entry: open, open in background, switch to the
+  existing tab, copy title/link, copy all links, restore, remove or
+  blacklist the site
+- Batch actions on the selected entries
+- Clear history by range (last hour, day, week or everything)
+- English, Chinese (zh_CN), Italian, Japanese, Polish, Russian and Serbian
+
 ## Install
 
 [Chrome Store](https://chrome.google.com/webstore/detail/wrona-history-menu/fhibbdoaickjpmmhemkompghjjmpjdpj)
@@ -17,7 +30,7 @@ at [lukasz.andrzej.wrona@outlook.com](mailto:lukasz.andrzej.wrona@outlook.com).
 
 ## Development
 
-Run the following (requires Node.JS 16+/npm 8+):
+Run the following (requires Node.JS 18+/npm 9+):
 
 ```bash
 npm install
@@ -55,3 +68,5 @@ yumibagge - Japanese translation
 Sijera - Serbian translation
 
 Siegfriedmk - Italian Translation
+
+qingyu910 - Chinese (zh_CN) translation
