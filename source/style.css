@@ -13,6 +13,9 @@ body {
 	--img-cancel: url('./icons/x.png');
 	--img-history: url("./icons/history-19.png");
 	--img-options: url("./icons/options.png");
+	--img-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3C/svg%3E");
+	--img-clear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5' fill='none' stroke='%23808080' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+	--checkbox-border: #8d8d8d;
 }
 
 body.darkMode {
@@ -28,6 +31,9 @@ body.darkMode {
 	--img-search: url("./icons/search-transparent.png");
 	--img-history: url("./icons/history-19-white.png");
 	--img-options: url("./icons/options-white.png");
+	--img-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E");
+	--img-clear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5' fill='none' stroke='%23ffffff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+	--checkbox-border: #dadce0;
 }
 
 body.darkMode::placeholder {
@@ -321,7 +327,7 @@ pre {
 }
 
 .icon-select {
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3C/svg%3E");
+	background-image: var(--img-select);
 }
 
 .SelectBox {
@@ -331,7 +337,7 @@ pre {
 	transform: translateY(-50%);
 	width: 14px;
 	height: 14px;
-	border: 1px solid var(--highlight);
+	border: 1px solid var(--checkbox-border);
 	border-radius: 3px;
 	background: var(--bg);
 	display: none;
@@ -459,7 +465,7 @@ body.selecting .Layer {
 }
 
 .icon-clear {
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5' fill='none' stroke='%23808080' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-image: var(--img-clear);
 }
 
 .ClearDialogScrim {
