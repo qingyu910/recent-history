@@ -1,4 +1,4 @@
-# Wrona History Menu
+# Recent Tabs and History
 History extension for Webkit-based browsers.
 
 ## Features

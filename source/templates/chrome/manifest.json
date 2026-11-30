@@ -1,5 +1,5 @@
 {
-	"name": "Recent Tabs and History (Wrona History Menu)",
+	"name": "Recent Tabs and History",
 	"manifest_version": 3,
 	"author": "Łukasz A.J. Wrona (http://layv.net/)",
 	"description": "__MSG_description__",
@@ -28,7 +28,7 @@
 		"default_icon": {
 			"19": "icons/history-19-granite.png"
 		},
-		"default_title": "History Menu",
+		"default_title": "Recent Tabs and History",
 		"default_popup": "popup.html"
 	}
 }
