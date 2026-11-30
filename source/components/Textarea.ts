@@ -1,4 +1,5 @@
 import Node from "./Node"
+import HelpTip from "./HelpTip"
 import { $ } from "../Utils"
 
 const template = $({
@@ -36,6 +37,7 @@ export default class Textarea extends Node {
 		value? : string
 		change : (value : string) => void
 		validate : (value : string) => string | undefined
+		help? : string
 	}) {
 		super({ DOM : template.cloneNode(true) as HTMLElement });
 		this.DOM.firstChild.firstChild.nodeValue = e.title;
@@ -56,6 +58,9 @@ export default class Textarea extends Node {
 		this.#updateErrorBox();
 		const lineCount = (e.value ?? "").split("\n").length
 		this.#textarea.style.height = ((lineCount + 1) * 16) + "px"
+		if (e.help) {
+			(this.DOM.firstChild as HTMLElement).appendChild(new HelpTip(e.help).DOM);
+		}
 	}
 
 	// String value - text inside the input element
@@ -70,10 +75,10 @@ export default class Textarea extends Node {
 	#updateErrorBox() {
 		const errorMessage = this.#validate(this.value);
 		if (errorMessage !== undefined) {
-			this.#errorBox.innerHTML = errorMessage.replace("\n", "<br>");
+			this.#errorBox.textContent = errorMessage;
 			this.#errorBox.classList.add("show");
 		} else {
-			this.#errorBox.innerHTML = "";
+			this.#errorBox.textContent = "";
 			this.#errorBox.classList.remove("show");
 		}
 	}

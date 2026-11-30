@@ -60,4 +60,7 @@ export default class WindowFolder extends Folder {
 	get timer() {
 		return this.#timer.nodeValue;
 	}
+	get sessionId() {
+		return this.#sessionId;
+	}
 }

@@ -1,19 +1,29 @@
 import {strictEqual, deepStrictEqual} from "assert";
-import { Ok, Fail } from "../../source/Result";
-import {escapedSplit, glob, parseGlob, parseGlobs, processTitle} from "../../source/utils";
+import { Result } from "../../source/Result";
+import {escapedSplit, glob, parseGlob, parseGlobs, processTitle} from "../../source/Utils";
+
+function assertOk<T>(result : Result<T, string>, expected : T) {
+	strictEqual(result.isOk, true);
+	deepStrictEqual(result.ok, expected);
+}
+
+function assertFail(result : Result<unknown, string>, expected : string) {
+	strictEqual(result.isOk, false);
+	strictEqual(result.fail, expected);
+}
 
 describe("glob", () => {
 	it("exact match", () => {
-		deepStrictEqual(escapedSplit("foobar"), new Ok(["foobar"]));
+		assertOk(escapedSplit("foobar"), ["foobar"]);
 	})
 	it("regular split", () => {
-		deepStrictEqual(escapedSplit("foo*bar"), new Ok(["foo", "bar"]));
+		assertOk(escapedSplit("foo*bar"), ["foo", "bar"]);
 	})
 	it("escaped split", () => {
-		deepStrictEqual(escapedSplit("foo*bar\\*baz"), new Ok(["foo", "bar*baz"]));
+		assertOk(escapedSplit("foo*bar\\*baz"), ["foo", "bar*baz"]);
 	})
 	it("trailing backslash", () => {
-		deepStrictEqual(escapedSplit("foo*bar\\*baz\\"), new Fail("Trailing backslash"));
+		assertFail(escapedSplit("foo*bar\\*baz\\"), "Extra backslash");
 	})
 	it("glob exact match", () => {
 		strictEqual(glob(["foobar"], "foobar"), true);

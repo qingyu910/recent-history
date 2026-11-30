@@ -9,10 +9,10 @@ export default class Root extends Parent {
 		super({DOM: document.getElementById("root") || document.body, children : [], fadeInEnabled: false});
 		if (root)
 			throw new Error("Root already exists");
-		document.body.addEventListener("click", e => Node.fromDOM(e.target as HTMLElement).click(e))
-		document.body.addEventListener("mouseup", e => Node.fromDOM(e.target as HTMLElement).mouseup(e))
-		document.body.addEventListener("mousedown", e => Node.fromDOM(e.target as HTMLElement).mousedown(e))
-		document.body.addEventListener("auxclick", e => Node.fromDOM(e.target as HTMLElement).click(e));
+		document.body.addEventListener("click", e => Node.fromDOM(e.target as HTMLElement)?.click(e))
+		document.body.addEventListener("mouseup", e => Node.fromDOM(e.target as HTMLElement)?.mouseup(e))
+		document.body.addEventListener("mousedown", e => Node.fromDOM(e.target as HTMLElement)?.mousedown(e))
+		document.body.addEventListener("auxclick", e => Node.fromDOM(e.target as HTMLElement)?.click(e));
 	}
 	setTheme(platform : string, animate : boolean, darkModeEnabled : boolean) {
 		if (darkModeEnabled) {

@@ -1,4 +1,5 @@
 import UINode from "./components/Node"
+import HelpTip from "./components/HelpTip"
 import { $ } from "./Utils";
 
 const sliderTemplate = $({
@@ -22,7 +23,6 @@ export default class Slider extends UINode {
 	readonly #knob : HTMLInputElement
 	readonly #title : Node
 	readonly #display : HTMLInputElement
-	#interval : NodeJS.Timeout
 	readonly #change : (value : number) => void
 	constructor(e : {
 		change : (value : number) => void
@@ -31,6 +31,7 @@ export default class Slider extends UINode {
 		max : number
 		step : number
 		value : number
+		help? : string
 	}) {
 		super({...e, DOM : sliderTemplate.cloneNode(true) as HTMLElement});
 		this.#knob    = this.DOM.childNodes[2] as HTMLInputElement;
@@ -42,14 +43,13 @@ export default class Slider extends UINode {
 		this.max      = e.max;
 		this.step     = e.step;
 		this.value    = e.value;
-		let oldValue   = this.value;
-		this.#interval = setInterval(() => {
-			if (this.value != oldValue) {
-				oldValue            = this.value;
-				this.#display.value = this.value.toString();
-				this.#change(this.value);
-			}
-		}, 16);
+		this.#knob.addEventListener("input", () => {
+			this.#display.value = this.value.toString();
+			this.#change(this.value);
+		});
+		if (e.help) {
+			this.DOM.insertBefore(new HelpTip(e.help).DOM, this.DOM.childNodes[1]);
+		}
 	}
 	set title(value : string) {
 		this.#title.nodeValue = value;
@@ -81,9 +81,5 @@ export default class Slider extends UINode {
 	}
 	get step() {
 		return parseInt(this.#knob.step);
-	}
-	override fadeOut() {
-		clearInterval(this.#interval);
-		this.#interval = null;
 	}
 }

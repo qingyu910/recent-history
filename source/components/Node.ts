@@ -18,8 +18,8 @@ export default class UINode {
 	mousedown(e : MouseEvent) { }
 	mouseup(e : MouseEvent) { }
 
-	// get Node from existing DOM Element
-	static fromDOM(element : HTMLElement) : UINode {
+	// get Node from existing DOM Element, or undefined if the element is outside the component tree
+	static fromDOM(element : HTMLElement) : UINode | undefined {
 		let cur : Node | undefined = element
 		while(cur) {
 			if (cur.hasOwnProperty("_node")) {
@@ -27,6 +27,6 @@ export default class UINode {
 			}
 			cur = cur.parentNode;
 		}
-		throw new TypeError("Element does not belong to any node");
+		return undefined;
 	}
 }

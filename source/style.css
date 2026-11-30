@@ -8,7 +8,6 @@ body {
 	--timer-bg: #555;
 	--timer-text-color: white;
 	--img-next: url("./icons/next.png");
-	--img-settings: url("./icons/settings.png");
 	--img-search: url("./icons/search.png");
 	--img-remove: url('./icons/x-transparent.png');
 	--img-cancel: url('./icons/x.png');
@@ -26,18 +25,17 @@ body.darkMode {
 	--timer-text-color: var(--text-color);
 	--img-next: url("./icons/next-white.png");
 	--img-cancel: url('./icons/x-chrome.png');
-	--img-settings: url("./icons/settings-white.png");
 	--img-search: url("./icons/search-transparent.png");
 	--img-history: url("./icons/history-19-white.png");
 	--img-options: url("./icons/options-white.png");
 }
 
-body.darkmode ::placeholder {
+body.darkMode::placeholder {
 	color: var(--highlight-2);
 	opacity: 1;
 }
 
-body.darkmode body.Edge {
+body.darkMode.Edge {
 	/* edge */
 	--bg: #4a4a4a;
 	--bg-highlight: #5b5b5b;
@@ -90,9 +88,9 @@ a {
 .Layer {
 	position:    fixed;
 	background:  var(--bg);
-	top:         0px;
+	top:         30px;
 	left:        120%;
-	bottom:      30px;
+	bottom:      0px;
 	width:       100%;
 	box-shadow:  0px 0px 30px rgba(0, 0, 0, 0.5);
 	overflow-y:  auto;
@@ -109,7 +107,8 @@ a {
 
 .MultiButton {
 	position:   fixed;
-	bottom:     0px;
+	top:        0px;
+	left:       0px;
 	background: var(--bg);
 	box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5);
 }
@@ -270,6 +269,7 @@ input[type=button] {
 	border-radius: 3px;
 	display: none;
 	margin-bottom: 5px;
+	white-space: pre-line;
 }
 
 .Textarea .show {
@@ -278,4 +278,259 @@ input[type=button] {
 
 pre {
 	margin: 0px;
+}
+
+.ContextMenu {
+	position: fixed;
+	z-index: 1000;
+	min-width: 180px;
+	max-width: 280px;
+	max-height: 80vh;
+	overflow-y: auto;
+	background: var(--bg);
+	color: var(--text-color);
+	border: 1px solid var(--bg-highlight);
+	border-radius: 4px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+	padding: 4px 0;
+}
+
+.ContextMenuItem {
+	height: 28px;
+	line-height: 28px;
+	padding: 0 16px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: default;
+}
+
+.ContextMenuItem.highlighted,
+.ContextMenuItem:hover {
+	background: var(--bg-highlight);
+}
+
+.ContextMenuItem.disabled {
+	opacity: 0.4;
+}
+
+.ContextMenuSeparator {
+	height: 1px;
+	margin: 4px 8px;
+	background: var(--bg-highlight);
+}
+
+.icon-select {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+.SelectBox {
+	position: absolute;
+	left: 6px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 14px;
+	height: 14px;
+	border: 1px solid var(--highlight);
+	border-radius: 3px;
+	background: var(--bg);
+	display: none;
+	z-index: 2;
+}
+
+body.selecting .SelectBox {
+	display: block;
+}
+
+body.selecting .menuItem {
+	padding-left: 52px;
+	background-position: 28px 3px;
+}
+
+.SelectBox.checked,
+.SelectBox.indeterminate {
+	background: var(--highlight);
+	border-color: var(--highlight);
+}
+
+.SelectBox.checked::after {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 1px;
+	width: 4px;
+	height: 8px;
+	border: solid var(--bg);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+.SelectBox.indeterminate::after {
+	content: "";
+	position: absolute;
+	left: 3px;
+	top: 6px;
+	width: 8px;
+	height: 2px;
+	background: var(--bg);
+}
+
+.ActionBar {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 900;
+	box-sizing: border-box;
+	height: 34px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	background: var(--bg);
+	border-top: 1px solid var(--bg-highlight);
+}
+
+body.selecting .Layer {
+	bottom: 34px;
+}
+
+.ActionBarCount {
+	flex: 1;
+	color: var(--text-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ActionBar input[type=button] {
+	font-size: 9pt;
+	margin: 0;
+}
+
+.HelpTip {
+	position: relative;
+	display: inline-block;
+	margin-left: 6px;
+	vertical-align: middle;
+}
+
+.HelpTipIcon {
+	cursor: help;
+	color: var(--highlight);
+	font-size: 11px;
+	line-height: 1;
+	outline: none;
+}
+
+.HelpTipIcon:hover,
+.HelpTipIcon:focus {
+	color: var(--text-color);
+}
+
+.HelpTipBubble {
+	position: absolute;
+	left: -8px;
+	top: calc(100% + 8px);
+	width: 240px;
+	max-width: 70vw;
+	background: var(--bg);
+	color: var(--text-color);
+	border: 1px solid var(--bg-highlight);
+	border-radius: 4px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+	padding: 8px 10px;
+	font-size: 9pt;
+	line-height: 1.5;
+	white-space: normal;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(-4px);
+	transition: 0.15s;
+	z-index: 1000;
+	pointer-events: none;
+}
+
+.HelpTip:hover .HelpTipBubble,
+.HelpTip:focus-within .HelpTipBubble {
+	opacity: 1;
+	visibility: visible;
+	transform: translateY(0);
+}
+
+.icon-clear {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5' fill='none' stroke='%23808080' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.ClearDialogScrim {
+	position: fixed;
+	inset: 0;
+	z-index: 1100;
+	background: rgba(0, 0, 0, 0.45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ClearDialog {
+	background: var(--bg);
+	color: var(--text-color);
+	border: 1px solid var(--bg-highlight);
+	border-radius: 6px;
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+	padding: 14px 16px;
+	width: 260px;
+	max-width: 86vw;
+}
+
+.ClearDialogTitle {
+	display: block;
+	font-weight: bold;
+	margin-bottom: 10px;
+}
+
+.ClearDialogRange {
+	display: block;
+	margin-bottom: 10px;
+}
+
+.ClearDialogRange select {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+	background: var(--bg);
+	color: var(--text-color);
+	border: 1px solid var(--bg-highlight);
+	border-radius: 3px;
+	padding: 3px 4px;
+}
+
+.ClearDialogWarning {
+	font-size: 8.5pt;
+	color: var(--highlight);
+	line-height: 1.5;
+	margin-bottom: 12px;
+}
+
+.ClearDialogButtons {
+	display: flex;
+	gap: 6px;
+	justify-content: flex-end;
+}
+
+.ClearDialogButtons input[type=button] {
+	font-size: 9pt;
+	margin: 0;
+}
+
+.ClearDialogConfirm {
+	background: #c0392b;
+	color: #fff;
+	border: 1px solid #96281b;
+	border-radius: 3px;
+	padding: 3px 12px;
+}
+
+.ClearDialogConfirm:disabled {
+	opacity: 0.6;
 }

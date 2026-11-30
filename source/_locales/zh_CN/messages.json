@@ -1,0 +1,210 @@
+{
+	"description": {
+		"message": "恢复、过滤或删除最近关闭的标签页、窗口和历史记录，包括来自其他设备的内容。"
+	},
+	"popup_history_manager": {
+		"message": "显示全部历史记录"
+	},
+	"popup_recently_closed_tabs": {
+		"message": "最近关闭的标签页"
+	},
+	"popup_recent_history": {
+		"message": "最近访问"
+	},
+	"popup_search_history": {
+		"message": "搜索历史记录"
+	},
+	"popup_other_devices": {
+		"message": "其他设备"
+	},
+	"popup_options": {
+		"message": "选项"
+	},
+	"popup_back": {
+		"message": "返回"
+	},
+	"popup_ok": {
+		"message": "确定"
+	},
+	"popup_window": {
+		"message": "窗口"
+	},
+	"popup_number_of_tabs": {
+		"message": "标签页数量"
+	},
+	"results_recently": {
+		"message": "最近一小时"
+	},
+	"results_today": {
+		"message": "今天"
+	},
+	"results_yesterday": {
+		"message": "昨天"
+	},
+	"results_this_week": {
+		"message": "本周"
+	},
+	"results_last_week": {
+		"message": "上周"
+	},
+	"results_this_month": {
+		"message": "本月"
+	},
+	"results_last_month": {
+		"message": "上月"
+	},
+	"results_nothing_found": {
+		"message": "未找到任何内容"
+	},
+	"results_end": {
+		"message": "结果到此结束"
+	},
+	"options_display": {
+		"message": "显示"
+	},
+	"options_behavior": {
+		"message": "行为"
+	},
+	"options_other": {
+		"message": "其他"
+	},
+	"options_height": {
+		"message": "弹窗高度"
+	},
+	"options_width": {
+		"message": "弹窗宽度"
+	},
+	"options_tabs_first": {
+		"message": "标签页显示在历史记录之前"
+	},
+	"options_sync": {
+		"message": "同步设置"
+	},
+	"options_reset": {
+		"message": "重置设置"
+	},
+	"icon_color": {
+		"message": "图标颜色"
+	},
+	"granite": {
+		"message": "花岗岩灰"
+	},
+	"white": {
+		"message": "白色"
+	},
+	"red": {
+		"message": "红色"
+	},
+	"green": {
+		"message": "绿色"
+	},
+	"blue": {
+		"message": "蓝色"
+	},
+	"options_timer": {
+		"message": "显示访问时间"
+	},
+	"options_tab_count": {
+		"message": "关闭标签页的最大数量"
+	},
+	"options_history_count": {
+		"message": "历史记录的最大条数"
+	},
+	"options_expand_folders": {
+		"message": "展开已关闭的窗口"
+	},
+	"options_prefer_select": {
+		"message": "优先选中已打开的标签页，而不是新建重复标签页"
+	},
+	"options_lang": {
+		"message": "语言"
+	},
+	"options_theme": {
+		"message": "主题"
+	},
+	"options_dark_mode": {
+		"message": "深色模式"
+	},
+	"options_enabled": {
+		"message": "已启用"
+	},
+	"options_disabled": {
+		"message": "已禁用"
+	},
+	"options_animate": {
+		"message": "启用动画"
+	},
+	"options_about": {
+		"message": "关于"
+	},
+	"options_blacklist": {
+		"message": "最近访问黑名单"
+	},
+	"example": {
+		"message": "示例"
+	},
+	"remove": {
+		"message": "删除"
+	},
+	"hide_domain_from_title": {
+		"message": "隐藏标题中的域名，例如去掉 wikipedia.com 标题的“ - Wikipedia”后缀"
+	},
+	"menu_open": { "message": "打开" },
+	"menu_open_background": { "message": "在后台打开" },
+	"menu_select_existing": { "message": "选中已打开的标签页" },
+	"menu_copy_title": { "message": "复制标题" },
+	"menu_copy_link": { "message": "复制链接" },
+	"menu_copy_all_links": { "message": "复制全部链接" },
+	"menu_remove": { "message": "删除此条" },
+	"menu_blacklist_site": { "message": "不再显示此网站" },
+	"menu_restore": { "message": "恢复" },
+	"menu_restore_background": { "message": "在后台恢复" },
+	"menu_restore_window": { "message": "恢复整个窗口" },
+	"menu_restore_window_background": { "message": "在后台恢复整个窗口" },
+	"menu_restore_device": { "message": "恢复全部窗口" },
+	"menu_batch_select": { "message": "批量选择…" },
+	"menu_expand": { "message": "展开" },
+	"menu_collapse": { "message": "折叠" },
+	"menu_refresh": { "message": "刷新" },
+	"menu_enter_selection": { "message": "进入批量选择" },
+	"batch_reopen": { "message": "重新打开" },
+	"batch_open_new_window": { "message": "在新窗口打开" },
+	"batch_new_window_hint": { "message": "在新窗口打开链接（不保留浏览历史）" },
+	"batch_copy": { "message": "复制链接" },
+	"batch_delete": { "message": "删除" },
+	"batch_cancel": { "message": "取消" },
+	"batch_selected": { "message": "已选择 {n} 项" },
+	"batch_progress": { "message": "正在恢复 {done}/{total}…" },
+	"batch_restore_done": { "message": "已恢复 {n} 个标签" },
+	"batch_delete_done": { "message": "已删除 {n} 条" },
+	"batch_copy_done": { "message": "已复制 {n} 个链接" },
+	"batch_failed": { "message": "{n} 个失败" },
+	"batch_delete_unavailable": { "message": "最近关闭的标签无法删除" },
+	"help_icon": { "message": "工具栏图标颜色。Auto 随深色模式在白色与花岗岩灰之间自动切换。" },
+	"help_width": { "message": "弹窗宽度（像素，200–750）。" },
+	"help_height": { "message": "弹窗高度（像素，300–600）。" },
+	"help_tab_count": { "message": "「最近关闭」最多显示的条数，0 表示隐藏该区。" },
+	"help_history_count": { "message": "「最近访问」首屏条数，0 表示隐藏该区；向下滚动会继续加载。" },
+	"help_timer": { "message": "在每条右侧显示相对时间徽章（<1m、5m、3h、2d）。" },
+	"help_animate": { "message": "列表项淡入动画。" },
+	"help_tabs_first": { "message": "开：最近关闭在上、最近访问在下；关则相反。" },
+	"help_lang": { "message": "Auto 跟随浏览器语言，也可强制指定某种语言。" },
+	"help_theme": { "message": "字体与配色风格。Auto 按系统选择 Windows 或 Ubuntu 外观。" },
+	"help_dark_mode": { "message": "Auto 跟随系统深/浅色，也可强制启用或禁用。" },
+	"help_expand": { "message": "默认展开已关闭窗口的文件夹，直接看到其中的标签。" },
+	"help_prefer_select": { "message": "打开历史条目时，若已有同网址的标签则跳转过去，而不是新开重复标签。" },
+	"help_trim_titles": { "message": "去掉标题中与域名重复的前/后缀，如「Foo - Wikipedia」→「Foo」。" },
+	"help_blacklist": { "message": "glob 规则，命中的网址不出现在最近访问中。支持 * 通配、\\* 转义、# 注释。右键条目「不再显示此网站」会在此追加规则。" },
+	"help_sync": { "message": "开：设置在同账号设备间同步；关：仅存本机。切换时会把当前设置复制到目标存储。" },
+	"menu_clear_history": { "message": "清除历史记录…" },
+	"clear_title": { "message": "清除浏览历史" },
+	"clear_range": { "message": "时间范围" },
+	"clear_range_hour": { "message": "过去一小时" },
+	"clear_range_day": { "message": "过去 24 小时" },
+	"clear_range_week": { "message": "过去 7 天" },
+	"clear_range_all": { "message": "全部时间" },
+	"clear_warning": { "message": "将永久删除本浏览器中匹配的历史记录，最近关闭的标签不受影响。" },
+	"clear_confirm": { "message": "清除" },
+	"clear_cancel": { "message": "取消" },
+	"clear_done": { "message": "已清除" }
+}

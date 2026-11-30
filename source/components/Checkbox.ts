@@ -1,4 +1,5 @@
 import Node from "./Node"
+import HelpTip from "./HelpTip"
 import { $ } from "../Utils"
 
 let template = $({
@@ -21,6 +22,7 @@ export default class Checkbox extends Node {
 		title : string
 		checked : boolean
 		change : (value : boolean) => void
+		help? : string
 	}) {
 		super({ DOM : template.cloneNode(true) as HTMLElement });
 		this.DOM.addEventListener("change", () => {
@@ -32,6 +34,9 @@ export default class Checkbox extends Node {
 		this.checked = e.checked;
 		this.#change = e.change;
 		this.title = e.title;
+		if (e.help) {
+			this.DOM.appendChild(new HelpTip(e.help).DOM);
+		}
 	}
 	get title() {
 		return this.#title.nodeValue;

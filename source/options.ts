@@ -77,7 +77,14 @@ async function getSettingsRW(defaultSettings : Settings) {
 			return local.local
 		},
 		set(value_4) {
-			chrome.storage.local.set(sync)
+			const snapshot = { ...map }
+			delete snapshot.local
+			delete snapshot.wasDark
+			if (value_4) {
+				chrome.storage.local.set(snapshot)
+			} else {
+				chrome.storage.sync.set(snapshot)
+			}
 			local.local = value_4
 			chrome.storage.local.set({ local: value_4 })
 			storage = value_4 ? chrome.storage.local
@@ -98,6 +105,7 @@ async function main() {
 		new Header({title: i18n("options_display")}),
 		new Select({
 			title:    i18n("icon_color"),
+			help:     i18n("help_icon"),
 			values:   {
 				"auto":    "Auto",
 				"granite": i18n("granite"),
@@ -119,6 +127,7 @@ async function main() {
 			value:  settings.width,
 			change: x => settings.width = x,
 			title:  i18n("options_width"),
+			help:   i18n("help_width"),
 		}),
 		new Slider({
 			min:    300,
@@ -127,6 +136,7 @@ async function main() {
 			value:  settings.height,
 			change: x => settings.height = x,
 			title:  i18n("options_height"),
+			help:   i18n("help_height"),
 		}),
 		new Slider({
 			min:    0,
@@ -134,7 +144,8 @@ async function main() {
 			step:   5,
 			value:  settings.tabCount,
 			change: x => settings.tabCount = x,
-			title:  i18n("options_tab_count")
+			title:  i18n("options_tab_count"),
+			help:   i18n("help_tab_count"),
 		}),
 		new Slider({
 			min:    0,
@@ -142,25 +153,30 @@ async function main() {
 			step:   5,
 			value:  settings.historyCount,
 			change: x => settings.historyCount = x,
-			title:  i18n("options_history_count")
+			title:  i18n("options_history_count"),
+			help:   i18n("help_history_count"),
 		}),
 		new Checkbox({
 			title:   i18n("options_timer"),
+			help:    i18n("help_timer"),
 			checked: settings.timer,
 			change:  x => settings.timer = x,
 		}),
 		new Checkbox({
 			title:   i18n("options_animate"),
+			help:    i18n("help_animate"),
 			checked: settings.animate,
 			change:  x => settings.animate = x,
 		}),
 		new Checkbox({
 			title:   i18n("options_tabs_first"),
+			help:    i18n("help_tabs_first"),
 			checked: settings.tabsFirst,
 			change:  x => settings.tabsFirst = x,
 		}),
 		new Select({
 			title:    i18n("options_lang") + " (Language)",
+			help:     i18n("help_lang"),
 			values:   {
 				"": "Auto",
 				"en": "English",
@@ -169,6 +185,7 @@ async function main() {
 				"pl": "Polski",
 				"ru": "Русский",
 				"sr": "Српски",
+				"zh_CN": "简体中文",
 			},
 			selected: settings.lang,
 			change() {
@@ -179,6 +196,7 @@ async function main() {
 		}),
 		new Select({
 			title:    i18n("options_theme"),
+			help:     i18n("help_theme"),
 			values:   {
 				"":        "Auto (" + Chrome.getPlatform() + ")",
 				"Windows": "Windows",
@@ -194,6 +212,7 @@ async function main() {
 		}),
 		new Select({
 			title:    i18n("options_dark_mode"),
+			help:     i18n("help_dark_mode"),
 			values:   {
 				"":    "Auto (" + (Chrome.theme.isDarkTheme ? i18n("options_enabled") : i18n("options_disabled")) + ")",
 				"true":  i18n("options_enabled"),
@@ -209,21 +228,25 @@ async function main() {
 		new Header({title: i18n("options_behavior")}),
 		new Checkbox({
 			title:   i18n("options_expand_folders"),
+			help:    i18n("help_expand"),
 			checked: settings.expand,
 			change:  x => settings.expand = x,
 		}),
 		new Checkbox({
 			title:   i18n("options_prefer_select"),
+			help:    i18n("help_prefer_select"),
 			checked: settings.preferSelect,
 			change:  x => settings.preferSelect = x,
 		}),
 		new Checkbox({
 			title:   i18n("hide_domain_from_title"),
+			help:    i18n("help_trim_titles"),
 			checked: settings.trimTitles,
 			change:  x => settings.trimTitles = x,
 		}),
 		new Textarea({
 			title: `${i18n("options_blacklist")}`,
+			help: i18n("help_blacklist"),
 			description: `${i18n("example")}:
 <pre>
 # Don't show google translate in recent history
@@ -249,6 +272,7 @@ https://www.google.com/search?*
 		new Header({title: i18n("options_other")}),
 		new Checkbox({
 			title:   i18n("options_sync"),
+			help:    i18n("help_sync"),
 			checked: !settings.local,
 			change(value) {
 				settings.local = !value;

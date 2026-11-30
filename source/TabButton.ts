@@ -30,4 +30,10 @@ export default class TabButton extends TimerButton {
 			await Chrome.sessions.restore(this.#sessionId, isInBackground(e));
 		}
 	}
+	get sessionId() {
+		return this.#sessionId;
+	}
+	get url() {
+		return (this.DOM as HTMLAnchorElement).href;
+	}
 }

@@ -15,6 +15,12 @@ import Layer from "./components/Layer"
 import MultiButton from "./components/MultiButton"
 import Progressbar from "./components/Progressbar"
 import Separator from "./components/Separator"
+import ContextMenu from "./components/ContextMenu"
+import ActionBar from "./components/ActionBar"
+import ClearDialog from "./components/ClearDialog"
+import SelectBox from "./components/SelectBox"
+import Parent from "./components/Parent"
+import Folder from "./components/Folder"
 import WindowFolder, {WindowFolderInfo} from "./WindowFolder"
 import TabButton, {TabButtonInfo} from "./TabButton"
 import HistoryButton from "./HistoryButton"
@@ -22,6 +28,9 @@ import Root from "./components/Root"
 import DeviceFolder from "./DeviceFolder"
 import Node from "./components/Node"
 import { I18n, Settings } from "./Settings"
+import { menuItemsFor, MenuTarget, MenuActions } from "./Menu"
+import Selection, { triState } from "./Selection"
+import { BatchEntry, reopen, deleteEntries } from "./Batch"
 import {
 	px,
 	groupBy,
@@ -30,10 +39,21 @@ import {
 	removeProtocol,
 	isInBackground,
 	darkMode,
-	processTitle
+	processTitle,
+	copyText
 } from "./Utils"
 
 let devicesButton : DevicesButton, deviceLayer : Layer;
+
+const contextMenu = new ContextMenu();
+const selection = new Selection();
+const registry = new Map<string, { entry : BatchEntry, node : Node }>();
+const leafBoxes : { box : SelectBox, key : string }[] = [];
+const folderBoxes : { box : SelectBox, keys : string[] }[] = [];
+let actionBar : ActionBar;
+let clearDialog : ClearDialog;
+let rootRef : Root;
+let i18nGlobal : I18n;
 
 // get time sectors for search
 function timeSectors() {
@@ -115,15 +135,19 @@ window.addEventListener("keydown", e => {
 		e.preventDefault();
 	} else if (e.key == key.enter) {
 		if (searchResults.length > 0) {
-			// @ts-ignore
-			// TODO: Outstanding, events might have to be rewired
+			// @ts-ignore synthetic event, not a real MouseEvent
 			searchResults[selectedResult].click({
-				preventDefault: () => e.preventDefault,
+				preventDefault: () => e.preventDefault(),
 				button: isInBackground(e) ? 1 : 0
 			});
 		}
 	}
 });
+
+function urlFilter(settings : Settings) {
+	const blacklist = parseGlobs(settings.filter.split("\n")).parsers;
+	return (url : string) => !blacklist.some(match => match(url) || match(removeProtocol(url)));
+}
 
 function onSearch(deviceLayer : Layer, searchLayer : Layer, i18n : (key : string) => string, settings : Settings, value : string) {
 	if (deviceLayer) {
@@ -142,14 +166,21 @@ function onSearch(deviceLayer : Layer, searchLayer : Layer, i18n : (key : string
 			if (!token.valid) {
 				return;
 			}
+			const filter = urlFilter(settings);
+			const seen   = new Set<string>();
 			for (const sector of timeSectors()) {
 				const results = await chrome.history.search({
 					text:      value,
 					startTime: sector.start,
 					endTime:   sector.end,
 				})
-				if (results.length && token.valid) {
-					const nodes = results.map(result => {
+				if (!token.valid) {
+					return;
+				}
+				const fresh = results.filter(item => !seen.has(item.url) && filter(item.url));
+				if (fresh.length) {
+					fresh.forEach(item => seen.add(item.url));
+					const nodes = fresh.map(result => {
 						if (!settings.timer) {
 							result.lastVisitTime = null;
 						}
@@ -253,6 +284,7 @@ function main(
 		bookmarks : chrome.bookmarks.BookmarkTreeNode[],
 		i18n : (key : string) => string, settings : Settings) {
 
+	setupInteraction(root, i18n, settings);
 	root.width  = settings.width || 0;
 	root.height = settings.height || 0;
 	const mainLayer = getMainLayer(sessions, history, i18n, settings)
@@ -277,6 +309,18 @@ function main(
 				placeholder: i18n("popup_search_history"),
 				lockon:      true,
 				change: value => onSearch(deviceLayer, searchLayer, i18n, settings, value ?? "")
+			}),
+			new ActionButton({
+				title: "",
+				tooltip: i18n("menu_enter_selection"),
+				iconClass: "icon-select",
+				click: () => enterSelection(),
+			}),
+			new ActionButton({
+				title: "",
+				tooltip: i18n("menu_clear_history"),
+				iconClass: "icon-clear",
+				click: () => clearDialog.show(),
 			}),
 			new ActionButton({
 				title: "",
@@ -310,6 +354,9 @@ function main(
 		mainButtons.insert(devicesButton, mainButtons.children[1]);
 	}
 	root.insert(mainButtons);
+	sessions.forEach(registerTree);
+	history.forEach(registerTree);
+	devices.forEach(registerTree);
 	const gen = (async function* nice() { yield* stream })();
 	if ((settings.tabsFirst && settings.historyCount > 0) || settings.tabCount === 0) {
 		async function fill(amount : number) {
@@ -319,6 +366,7 @@ function main(
 					break;
 				}
 				mainLayer.insert(entry as HistoryButton);
+				registerTree(entry as HistoryButton);
 			}
 		}
 		fill(100);
@@ -364,12 +412,12 @@ async function getSessionNodes(i18n : I18n, settings : Settings, titleMap: Map<s
 		.map(session => sessionToButton(i18n, settings, session, titleMap));
 }
 
-async function getDeviceNodes(i18n : I18n, settings : Settings) {
+async function getDeviceNodes(i18n : I18n, settings : Settings, titleMap : Map<string, string>) {
 	const devices = await Chrome.sessions.getDevices();
 	return devices.map(({sessions, deviceName}) =>
 		new DeviceFolder(i18n, {
 			deviceName,
-			sessions: sessions.map(session => processWindow(settings, session.window, session.lastModified))
+			children: sessions.map(session => sessionToButton(i18n, settings, session, titleMap))
 		}));
 }
 
@@ -419,14 +467,18 @@ async function* streamHistoryNodes(
 		chunkStart : number,
 		filter : (value : string) => boolean) {
 	while (true) {
-		// TODO: this can have 50 entries with the same timestamp which would hang the popup
 		const chunk = await chrome.history.search({
-			text:       "", 
-			startTime:  chunkStart - 1000 * 3600 * 24 * 30, 
+			text:       "",
+			startTime:  chunkStart - 1000 * 3600 * 24 * 30,
 			endTime:    chunkStart,
 			maxResults: 50
 		})
-		chunkStart = last(chunk).lastVisitTime;
+		if (chunk.length == 0) {
+			break;
+		}
+		const nextStart = last(chunk).lastVisitTime;
+		// a full chunk sharing one timestamp would re-query the same window forever
+		chunkStart = nextStart < chunkStart ? nextStart : chunkStart - 1;
 		for (const item of chunk) {
 			if (seen.has(item.url)) {
 				continue;
@@ -463,9 +515,6 @@ async function* streamHistoryNodes(
 				aux : aux.aux
 			})
 		}
-		if (chunk.length == 0) {
-			break;
-		}
 	}
 }
 
@@ -477,27 +526,28 @@ async function getHistoryNodes(i18n : I18n, settings : Settings, titleMap : Map<
 		return { results : [], stream : (async function* () {})() }
 	}
 	const timestamp = Date.now();
-	const blacklist = parseGlobs(settings.filter.split("\n")).parsers;
 	let results : chrome.history.HistoryItem[]
 	const seen = new Set<string>()
-	const filter = (url: string) => !blacklist.some(match => match(url) || match(removeProtocol(url)));
+	const filter = urlFilter(settings);
 	for (let i = 1; i < 10; ++i) {
-		// TODO: Into async generator
 		const preFilter = await chrome.history.search({
-			text:       "", 
-			startTime:  timestamp - 1000 * 3600 * 24 * 30, 
+			text:       "",
+			startTime:  timestamp - 1000 * 3600 * 24 * 30,
 			endTime:    timestamp,
-			maxResults: (settings.historyCount | 20) + (20 * i)
+			maxResults: (settings.historyCount || 20) + (20 * i)
 		})
 		results = preFilter.filter(({url}) => filter(url));
-		if (preFilter.length === results.length || results.length >= settings.length) {
+		if (preFilter.length === results.length || results.length >= settings.historyCount) {
 			break;
 		}
 	}
 	results = results.slice(0, settings.historyCount)
-		for (const item of results) {
-			seen.add(item.url);
-		}
+	if (results.length === 0) {
+		return { results : [], stream : (async function* () {})() }
+	}
+	for (const item of results) {
+		seen.add(item.url);
+	}
 	const titleGroups = groupBy(results, ({title}) => title)
 	const stream = streamHistoryNodes(i18n, settings, titleMap, titleGroups, seen, last(results).lastVisitTime, filter)
 	return {
@@ -524,6 +574,279 @@ async function getHistoryNodes(i18n : I18n, settings : Settings, titleMap : Map<
 	 }
 }
 
+function keyOf(node : Node) : string | undefined {
+	if (node instanceof HistoryButton) return node.url;
+	if (node instanceof TabButton) return node.sessionId;
+	return undefined;
+}
+
+function collectTabKeys(node : Node) : string[] {
+	if (node instanceof TabButton) return [node.sessionId];
+	if (node instanceof Parent) return node.children.flatMap(collectTabKeys);
+	return [];
+}
+
+function collectUrls(node : Node) : string[] {
+	if (node instanceof HistoryButton || node instanceof TabButton) return [node.url];
+	if (node instanceof Parent) return node.children.flatMap(collectUrls);
+	return [];
+}
+
+function selectedEntries() : BatchEntry[] {
+	return selection.keys()
+		.map(key => registry.get(key)?.entry)
+		.filter((entry) : entry is BatchEntry => !!entry);
+}
+
+function refreshSelectionUI() {
+	for (const {box, key} of leafBoxes) {
+		box.setState(selection.has(key) ? "all" : "none");
+	}
+	for (const {box, keys} of folderBoxes) {
+		box.setState(triState(keys, selection));
+	}
+	if (actionBar) {
+		actionBar.count(i18nGlobal("batch_selected").replace("{n}", String(selection.size)));
+		actionBar.deleteEnabled(selectedEntries().some(entry => entry.kind === "history"));
+	}
+}
+
+function enterSelection() {
+	if (!selection.active) {
+		selection.enter();
+		document.body.classList.add("selecting");
+		rootRef.insert(actionBar, rootRef.children[0]);
+	}
+	refreshSelectionUI();
+}
+
+function exitSelection() {
+	selection.exit();
+	document.body.classList.remove("selecting");
+	if (actionBar.parent) {
+		rootRef.remove(actionBar);
+	}
+	refreshSelectionUI();
+}
+
+function toggleKey(key : string) {
+	enterSelection();
+	selection.toggle(key);
+	refreshSelectionUI();
+}
+
+function selectKeys(keys : string[]) {
+	enterSelection();
+	const all = triState(keys, selection) === "all";
+	keys.forEach(key => all ? selection.remove(key) : selection.add(key));
+	refreshSelectionUI();
+}
+
+function attachLeafBox(node : Node, key : string) {
+	const box = new SelectBox(() => toggleKey(key));
+	node.DOM.insertBefore(box.DOM, node.DOM.firstChild);
+	leafBoxes.push({box, key});
+}
+
+function attachFolderBox(node : Node, keys : string[]) {
+	const box = new SelectBox(() => selectKeys(keys));
+	const title = node.DOM.firstChild as HTMLElement;
+	title.insertBefore(box.DOM, title.firstChild);
+	folderBoxes.push({box, keys});
+}
+
+function registerTree(node : Node) {
+	if (node instanceof HistoryButton) {
+		registry.set(node.url, {entry: {key: node.url, kind: "history", url: node.url}, node});
+		attachLeafBox(node, node.url);
+	} else if (node instanceof TabButton) {
+		registry.set(node.sessionId, {entry: {key: node.sessionId, kind: "session", url: node.url, sessionId: node.sessionId}, node});
+		attachLeafBox(node, node.sessionId);
+	} else if (node instanceof WindowFolder) {
+		attachFolderBox(node, collectTabKeys(node));
+		node.children.forEach(registerTree);
+	} else if (node instanceof DeviceFolder) {
+		attachFolderBox(node, collectTabKeys(node));
+		node.children.forEach(registerTree);
+	} else if (node instanceof Parent) {
+		node.children.forEach(registerTree);
+	}
+}
+
+function removeNode(node : Node) {
+	const key = keyOf(node);
+	(node.parent as Parent)?.remove(node);
+	if (key) {
+		registry.delete(key);
+		selection.remove(key);
+	}
+	refreshSelectionUI();
+}
+
+function batchDeps() {
+	return {
+		restore: (id : string) => Chrome.sessions.restore(id, false),
+		openUrl: (url : string) => chrome.tabs.create({url, active: false}).then(() => {}),
+		createWindow: (urls : string[]) => Chrome.windows.create(urls).then(() => {}),
+		deleteUrl: (url : string) => chrome.history.deleteUrl({url}),
+		onProgress: (done : number, total : number) =>
+			actionBar.count(i18nGlobal("batch_progress").replace("{done}", String(done)).replace("{total}", String(total))),
+		onItemDone: (entry : BatchEntry) => {
+			const record = registry.get(entry.key);
+			if (record) {
+				removeNode(record.node);
+			}
+		},
+	};
+}
+
+async function doReopen(newWindow : boolean) {
+	const entries = selectedEntries();
+	if (!entries.length) return;
+	actionBar.busy(true);
+	await reopen(entries, newWindow, batchDeps());
+	window.close();
+}
+
+async function doDelete() {
+	const entries = selectedEntries().filter(entry => entry.kind === "history");
+	if (!entries.length) return;
+	actionBar.busy(true);
+	const result = await deleteEntries(entries, batchDeps());
+	actionBar.busy(false);
+	let message = i18nGlobal("batch_delete_done").replace("{n}", String(result.done));
+	if (result.failed) {
+		message += " · " + i18nGlobal("batch_failed").replace("{n}", String(result.failed));
+	}
+	actionBar.count(message);
+	setTimeout(() => selection.size === 0 ? exitSelection() : refreshSelectionUI(), 1500);
+}
+
+async function doCopy() {
+	const entries = selectedEntries();
+	if (!entries.length) return;
+	await copyText(entries.map(entry => entry.url).join("\n"));
+	actionBar.count(i18nGlobal("batch_copy_done").replace("{n}", String(entries.length)));
+	setTimeout(refreshSelectionUI, 1500);
+}
+
+async function removeHistory(node : HistoryButton) {
+	await chrome.history.deleteUrl({url: node.url});
+	removeNode(node);
+}
+
+async function blacklistSite(settings : Settings, node : Node, url : string) {
+	const host = removeProtocol(url).split("/")[0];
+	const pattern = host + "/*";
+	if (!settings.filter.split("\n").some(line => line.trim() === pattern)) {
+		settings.filter = (settings.filter ? settings.filter + "\n" : "") + pattern;
+		await Chrome.settings.set("filter", settings.filter);
+	}
+	if (node instanceof HistoryButton) {
+		removeNode(node);
+	}
+}
+
+async function restoreDevice(node : Node) {
+	if (!(node instanceof Parent)) return;
+	for (const child of node.children) {
+		if (child instanceof WindowFolder || child instanceof TabButton) {
+			await Chrome.sessions.restore(child.sessionId, false);
+		}
+	}
+}
+
+function targetFor(node : Node) : MenuTarget {
+	if (node instanceof HistoryButton) {
+		return {kind: "history", url: node.url, title: node.title, canBlacklist: /^https?:/.test(node.url)};
+	}
+	if (node instanceof TabButton) {
+		return {kind: "tab", url: node.url, title: node.title, sessionId: node.sessionId};
+	}
+	if (node instanceof WindowFolder) {
+		return {kind: "window", sessionId: node.sessionId, open: node.open};
+	}
+	if (node instanceof DeviceFolder) {
+		return {kind: "device"};
+	}
+	return {kind: "blank"};
+}
+
+function actionsFor(node : Node, settings : Settings) : MenuActions {
+	return {
+		open: (url, background) => {
+			Chrome.tabs.openInCurrentTab(url, background).then(() => { if (!background) window.close(); });
+		},
+		selectExisting: url => {
+			Chrome.tabs.openOrSelect(url, false).then(() => window.close());
+		},
+		copyTitle: title => copyText(title),
+		copyLink: url => copyText(url),
+		copyAllLinks: () => copyText(collectUrls(node).join("\n")),
+		remove: () => { if (node instanceof HistoryButton) removeHistory(node); },
+		blacklistSite: url => blacklistSite(settings, node, url),
+		restore: (id, background) => { Chrome.sessions.restore(id, background); },
+		restoreWindow: (id, background) => {
+			Chrome.sessions.restore(id, background).then(() => { if (!background) window.close(); });
+		},
+		restoreDevice: () => restoreDevice(node),
+		batchSelect: () => selectKeys(collectTabKeys(node)),
+		toggleOpen: () => { if (node instanceof Folder) node.open = !node.open; },
+		refresh: () => window.location.reload(),
+		enterSelection: () => enterSelection(),
+		clearHistory: () => clearDialog.show(),
+	};
+}
+
+function setupInteraction(root : Root, i18n : I18n, settings : Settings) {
+	rootRef = root;
+	i18nGlobal = i18n;
+	actionBar = new ActionBar(i18n, {
+		reopen: () => doReopen(false),
+		newWindow: () => doReopen(true),
+		copy: () => doCopy(),
+		delete: () => doDelete(),
+		cancel: () => exitSelection(),
+	});
+	clearDialog = new ClearDialog(i18n, () => window.location.reload());
+	document.body.addEventListener("contextmenu", e => {
+		if (clearDialog.visible) {
+			return;
+		}
+		const element = e.target as HTMLElement;
+		if (element.closest("input, textarea")) {
+			return;
+		}
+		e.preventDefault();
+		const node = Node.fromDOM(element);
+		if (!node) {
+			return;
+		}
+		contextMenu.show(e.clientX, e.clientY, menuItemsFor(targetFor(node), i18n, actionsFor(node, settings)));
+	});
+	document.body.addEventListener("click", e => {
+		const element = e.target as HTMLElement;
+		if (element.closest(".SelectBox, .ActionBar, .ContextMenu, input, textarea")) {
+			return;
+		}
+		const node = Node.fromDOM(element);
+		if (!node) {
+			return;
+		}
+		const key = keyOf(node);
+		if (key && (e.ctrlKey || selection.active)) {
+			e.preventDefault();
+			e.stopPropagation();
+			toggleKey(key);
+		}
+	}, true);
+	window.addEventListener("keydown", e => {
+		if (e.key === "Escape" && selection.active && !contextMenu.visible) {
+			exitSelection();
+		}
+	});
+}
+
 function reserveSpace(settings : Settings) {
 	document.body.style.minWidth = px(settings.width)
 	document.body.style.minHeight = px(settings.height)
@@ -542,7 +865,7 @@ function reserveSpace(settings : Settings) {
 	const titleMap = urlToTitleMap(bookmarks);
 	const [sessions, devices, {results: history, stream : historyStream}] = await Promise.all([
 		getSessionNodes(i18n, settings, titleMap),
-		getDeviceNodes(i18n, settings),
+		getDeviceNodes(i18n, settings, titleMap),
 		getHistoryNodes(i18n, settings, titleMap),
 	])
 	main(

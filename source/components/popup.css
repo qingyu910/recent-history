@@ -1,8 +1,7 @@
 body {
-	font: 9pt "Helveitca Neue", Arial;
+	font: 9pt "Helvetica Neue", Arial;
 	padding:0px;
 	margin:0px;
-	padding-bottom:-20px;
 }
 
 .preventSelect {
@@ -80,7 +79,7 @@ body.animate .menuItem:hover {
 .MultiButton .Button {
 	display: table-cell;
 	font-size: 0pt;
-	border-top: var(--bg-highlight) solid 1px;
+	border-bottom: var(--bg-highlight) solid 1px;
 	border-left: var(--bg-highlight) solid 1px;
 	background-position:center center;
 	vertical-align:top;

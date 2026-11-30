@@ -39,7 +39,7 @@ export default class Progressbar extends Node {
 					ctx.fill();
 				}
 			}
-		}, 1);
+		}, 16);
 	}
 	override fadeOut() {
 		clearInterval(this.#interval);

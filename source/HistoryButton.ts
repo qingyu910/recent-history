@@ -40,9 +40,7 @@ interface HistoryButtonInfo extends chrome.history.HistoryItem {
 
 export default class HistoryButton extends TimerButton {
 	preferSelect: boolean
-	readonly #lastModified: number
 	readonly #remove: HTMLElement
-	readonly #interval: NodeJS.Timeout
 	#highlighted: boolean
 	#aux: HTMLElement
 	constructor(i18n : I18n, item : HistoryButtonInfo) {
@@ -50,9 +48,6 @@ export default class HistoryButton extends TimerButton {
 		this.DOM.classList.add("History");
 		this.url          = item.url ?? "";
 		this.preferSelect = item.preferSelect ?? false;
-		if (item.lastVisitTime) {
-			this.#lastModified = item.lastVisitTime;
-		}
 		this.#remove = this.DOM.appendChild(removeButton.cloneNode(true)) as HTMLAnchorElement;
 		this.#remove.title = i18n("remove");
 		this.#aux = this.DOM.appendChild(document.createElement("i"));
@@ -60,14 +55,6 @@ export default class HistoryButton extends TimerButton {
 			this.#aux.style.color = "#aaa";
 			this.#aux.appendChild(document.createTextNode(" " + item.aux));
 		}
-		if (this.#lastModified) {
-			this.updateTimer();
-			this.#interval = setInterval(this.updateTimer.bind(this), 500);
-		}
-	}
-	override fadeOut(e : number) {
-		super.fadeOut(e);
-		clearInterval(this.#interval);
 	}
 	override async click(e : MouseEvent) {
 		if (e.button === 0 || e.button === 1) {

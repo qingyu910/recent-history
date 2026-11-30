@@ -1,4 +1,5 @@
 import Node from "./Node"
+import HelpTip from "./HelpTip"
 import { $ } from "../Utils"
 
 const template = $({
@@ -22,6 +23,7 @@ export default class Select extends Node {
 			values : { [key: string]: string }
 			selected : string
 			change : (value : string) => void
+			help? : string
 		}) {
 		super({DOM : template.cloneNode(true) as HTMLElement});
 		this.#select = this.DOM.firstChild as HTMLSelectElement;
@@ -33,6 +35,9 @@ export default class Select extends Node {
 		this.values = e.values;
 		this.selected = e.selected;
 		this.title = e.title;
+		if (e.help) {
+			this.DOM.appendChild(new HelpTip(e.help).DOM);
+		}
 	}
 	// Object values - String=>String map to be assigned to the element
 	get values() {

@@ -212,6 +212,12 @@ settings: {
 		const settings = local.local ? local : sync;
 		return { ...defaultSettings, ...settings }
 	}, 
+
+	async set(key : string, value : string | number | boolean) : Promise<void> {
+		const local = await Chrome.storage.local.get()
+		const storage = local.local ? chrome.storage.local : chrome.storage.sync
+		await storage.set({ [key]: value })
+	},
 }, // namespace Chrome.settings
 
 tabs : {
@@ -258,6 +264,13 @@ tabs : {
 }, // namespace Chrome.tabs
 bookmarks : {
 	getTree : () => new Promise<chrome.bookmarks.BookmarkTreeNode[]>(resolve => chrome.bookmarks.getTree(resolve))
+},
+windows : {
+	create : (urls : string[]) => chrome.windows.create({ url: urls, focused: true }),
+},
+history : {
+	deleteRange : (startTime : number, endTime : number) => chrome.history.deleteRange({ startTime, endTime }),
+	deleteAll : () => chrome.history.deleteAll(),
 },
 theme : {
 	get isDarkTheme(): boolean {
